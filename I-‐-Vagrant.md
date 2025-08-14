@@ -90,7 +90,7 @@ We only see `libvirt` here because it's the provider I use for this project. We 
 
 `virsh` is a command-line interface for managing virtual machines in a hypervisor environment, such as `KVM` (Kernel-based Virtual Machine). It allows users to create, start, stop, and manage virtual machines and their resources. We use `libvirt` as provider for this project, so all the emulated VMs (with QEMU, etc...) will be managed through `virsh`
 
-I personally chose `libvirt` as provider because it's native to most Linux Distribution instead of Virtual Box for exemple. But it requires more configuration compared to other providers. We need to install the plugin `vagrant-libvirt`, here the [**Official Documentation of `vagrant-libvirt`**](https://vagrant-libvirt.github.io/vagrant-libvirt/).
+I personally chose `libvirt` as provider because it's native to most Linux Distribution instead of Virtual Box for exemple. But it requires more configuration compared to other providers. We need to install the plugin `vagrant-libvirt`, here the [**Official Documentation of `vagrant-libvirt`**](https://vagrant-libvirt.github.io/vagrant-libvirt/), it provide a guide for install this plugin to Vagrant.
 
 # Pretty cool useful commands to know
 
