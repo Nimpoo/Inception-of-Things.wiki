@@ -2,14 +2,12 @@
 
 The **Container Orchestration** landscape has evolved significantly in recent years, with Kubernetes emerging as the de facto standard for managing containerized applications at scale. This chapter will explore the key concepts and components of Kubernetes, as well as its lightweight counterpart, K3s, and other related technologies.
 
-# 1 - Kubernetes
-
 The word "Kubernetes" originates from Greek, meaning helmsman or pilot. K8s as an abbreviation results from counting the eight letters between the "K" and the "s". Google open-sourced the Kubernetes project in 2014. 
 
 Kubernetes is an open-source container orchestration platform designed to automate the deployment, scaling, and management of containerized applications. It provides a robust framework for managing clusters of hosts running Linux containers, allowing users to easily deploy and manage applications in a highly available and scalable manner. [The `Overview` of the official documentation](https://kubernetes.io/docs/concepts/overview/) describes extremely well the capabilities of Kubernetes.
 > "_Containers are a good way to bundle and run your applications. In a production environment, you need to manage the containers that run the applications and ensure that there is no downtime. For example, if a container goes down, another container needs to start. Wouldn't it be easier if this behavior was handled by a system?<br><br> That's how Kubernetes comes to the rescue! Kubernetes provides you with a framework to run distributed systems resiliently. It takes care of scaling and failover for your application, provides deployment patterns, and more. For example: Kubernetes can easily manage a canary deployment for your system._". Go read the official documentation, it's a `S tier` documentation.
 
-## 1.1 - Objects in Kubernetes
+# 1 - Objects in Kubernetes
 
 Kubernetes objects are persistent entities in the Kubernetes system. Kubernetes uses these entities to represent the state of your cluster. Learn about the Kubernetes object model and how to work with these objects. Again the [**Official Documentation of Kubernetes - Working with objects**](https://kubernetes.io/docs/concepts/overview/working-with-objects/) is very helpful. You provide the information to `kubectl` in a file known as **manifest**. It can be write int YAML or JSON format, exemple of a manifest for an **Object** called `Deployment`:
 
@@ -36,13 +34,13 @@ spec:
 ```
 <u>**An object in Kubernetes is a persistent entity that represents the desired state and configuration of resources within a cluster, such as deployments, services, or pods.**</u>
 
-## 1.2 - Workloads resources
+# 2 - Workloads resources
 
 A workload is an application running on Kubernetes. Whether your workload is a single component or several that work together, on Kubernetes you run it inside a set of pods. In Kubernetes, a Pod represents a set of running containers on your cluster.<br /><br />Kubernetes pods have a defined lifecycle. For example, once a pod is running in your **cluster** (we defined that later) then a critical fault on the **node** (same we defined that later) where that pod is running means that all the pods on that node fail. Kubernetes treats that level of failure as final: you would need to create a new Pod to recover, even if the node later becomes healthy.<br /><br />However, to make life considerably easier, you don't need to manage each Pod directly. Instead, you can use workload resources that manage a set of pods on your behalf. These resources configure **controllers** that make sure the right number of the right kind of pod are running, to match the state you specified.<br /><u>**In summary, workload resources in Kubernetes automate the management of pods, ensuring the desired state of your applications is maintained without manual intervention.**</u> [**Official Documentation of Kubernetes - Workloads Resources**](https://kubernetes.io/docs/concepts/workloads/)
 
 ![Workloads Resources](assets/workloads_resources.png)
 
-### 1.2.1 - Deployment
+## 2.1 - Deployment
 
 A Deployment manages a set of Pods to run an application workload, usually one that doesn't maintain its own state. Deployments are responsible for creating and updating instances of your application, ensuring that the desired number of replicas are running at all times. A Deployment provides declarative updates for **Pods** and **ReplicaSets** (we'll see that later), and do **Rollbacks**.
 
@@ -54,7 +52,7 @@ You describe a _desired state_ in a Deployment, and the Deployment Controller ch
 
 [**Official Documentation of Kubernetes - Deployments**](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
 
-### 1.2.2 - ReplicaSet
+## 2.2 - ReplicaSet
 
 A ReplicaSet's purpose is to maintain a stable set of **replica Pods** running at any given time. Usually, you define a **Deployment** and let that **Deployment** manage ReplicaSets automatically.
 
@@ -72,13 +70,13 @@ A **replica** is a copy of a Pod that is running in the cluster. ReplicaSets ens
 
 [**Official Documentation of Kubernetes - ReplicaSets**](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/)
 
-## 1.3 - Cluster Architecture
+# 3 - Cluster Architecture
 
 A Kubernetes cluster consists of a control plane plus a set of worker machines, called **nodes**, that run containerized applications. Every cluster needs at least one **worker node** in order to run **Pods**. The **worker node(s)** host the **Pods** that are the components of the application workload. <u>**The control plane**</u> manages the **worker nodes** and the **Pods** in the cluster. In production environments, the control plane usually runs across multiple computers and a cluster usually runs multiple **nodes**, providing fault-tolerance and high availability.<br /><u>**A cluster is a set of machines (nodes) running containerized applications, managed by a control plane that orchestrates workloads and resources for high availability and scalability.**</u> [**Official Documentation of Kubernetes - Cluster Architecture**](https://kubernetes.io/docs/concepts/architecture/)
 
 ![cluster architecture](assets/cluster_architecture.png)
 
-### 1.3.1 - Control Plane Components
+## 3.1 - Control Plane Components
 
 The control plane's components make global decisions about the cluster (for example, scheduling), as well as detecting and responding to **cluster events** (for example, starting up a new **pod** when a Deployment's replicas field is unsatisfied).
 
@@ -91,7 +89,7 @@ The control plane's components make global decisions about the cluster (for exam
 
 [**Official Documentation of Kubernetes - Control Plane**](https://kubernetes.io/docs/concepts/architecture/#control-plane-components)
 
-### 1.3.2 - Node / Worker Node
+## 3.2 - Node / Worker Node
 
 A worker node is a <ins>**physical or virtual machine**</ins> in a Kubernetes cluster that runs containerized applications. Each worker node hosts one or more **Pods**, and is managed by the **control plane**. Worker nodes communicate with the **control plane** to receive instructions and report on their status. Typically you have several nodes in a cluster; in a learning or resource-limited environment, you might have only one node.
 
@@ -108,7 +106,7 @@ After you create a Node object, or the kubelet on a node self-registers, the con
 
 [**Official Documentation of Kubernetes - Nodes**](https://kubernetes.io/docs/concepts/architecture/nodes/)
 
-### 1.3.3 - Node Components
+## 3.3 - Node Components
 
 Node components run on **every node**, maintaining running pods and providing the Kubernetes runtime environment.
 
@@ -120,7 +118,7 @@ Node components run on **every node**, maintaining running pods and providing th
 
 [**Official Documentation of Kubernetes - Node Components**](https://kubernetes.io/docs/concepts/architecture/#node-components)
 
-### 1.3.4 - Controllers
+## 3.4 - Controllers
 
 Controllers are control loops that watch the _state_ of your cluster, then make or request a changes where needed. They help to ensure that the _desired state_ of the system matches the actual _state_. If there is a discrepancy, the controller takes action to bring the actual _state_ closer to the _desired state_.
 > "Control loop" means a feedback mechanism that continuously monitors the _state_ of a system and makes adjustments as necessary to achieve the desired outcome. It monitors permanently the _state_ of the system and takes corrective actions when needed.
@@ -131,7 +129,7 @@ Example: You define a **Deployment** that specifies three **replicas** of a spec
 
 [**Official Documentation of Kubernetes - Controllers**](https://kubernetes.io/docs/concepts/architecture/controller/)
 
-## 1.4 - Namespace
+# 4 - Namespace
 
 **Namespaces** are intended for use in environments with many users spread across multiple teams, or projects. A Namespace is created **in a Node**.
 > "Users" refers to individuals or groups who interact with the Kubernetes cluster, such as developers, operators, and automated systems. For example, an organization can have multiple teams working on different projects, each within its own namespace, with their own set of resources and access controls: environments.
@@ -152,7 +150,7 @@ Two exemples:
 
 [**Official Documentation of Kubernetes - Namespaces**](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/)
 
-## 1.5 - Pod
+# 5 - Pod
 
 A Pod is the smallest deployable unit in Kubernetes, representing a single instance of a running process in your cluster. Pods can contain one or more containers, and they share the same network namespace, allowing them to communicate with each other easily. Pods are designed to run a single application or service, and they can be scaled up or down based on demand. They also provide a way to manage the lifecycle of containers, including starting, stopping, and restarting them as needed.<br /> <u>**_A Pod is similar to a set of containers with shared namespaces and shared filesystem volumes._**</u>
 
@@ -180,7 +178,7 @@ spec:
 
 [Very useful Documentation about Nodes and Pods: **Viewing Pods and Nodes**](https://kubernetes.io/docs/tutorials/kubernetes-basics/explore/explore-intro/)
 
-## 1.6 - Service
+# 6 - Service
 
 Expose an application running in your cluster behind a single outward-facing endpoint, even when the workload is split across multiple backends. A Service is a Kubernetes object that exposes an application running on a set of Pods as a network service. Services provide an abstraction that defines a policy for accessing a group of Pods.
 
@@ -223,7 +221,7 @@ In this example, the Service named `my-clusterip-service` listens on port `80` a
 
 [**Official Documentation of Kubernetes - Services**](https://kubernetes.io/docs/concepts/services-networking/service/)
 
-## 1.7 - Ingress
+# 7 - Ingress
 
 An Ingress is a collection of rules that allow inbound connections to reach the cluster services. It provides HTTP and HTTPS routing to services based on the request host and path. Ingress can also provide load balancing, SSL termination, and name-based virtual hosting.
 
