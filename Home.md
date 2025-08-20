@@ -15,3 +15,7 @@ Don't take this wiki as a guide or a complete documentation, I condensed a lot o
 # Important
 
 Instead of this documentation, the real objective of this repo is to do some exercises and hands-on practice to solidify your understanding of the concepts presented here, and this project is divided into 3 different parts `p1`, `p2`, and `p3`. You can find the details of each part in the respective directories in the repository.
+
+# For Fedora users
+
+If you are using Fedora, you must enable some services to your firewall using the command `firewall-cmd`. [**More informations in the Official Documentation of Fedora Developer - Vagrant**](https://developer.fedoraproject.org/tools/vagrant/vagrant-nfs.html)
