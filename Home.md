@@ -18,4 +18,15 @@ Instead of this documentation, the real objective of this repo is to do some exe
 
 # For Fedora users
 
-If you are using Fedora, you must enable some services to your firewall using the command `firewall-cmd`. [**More informations in the Official Documentation of Fedora Developer - Vagrant**](https://developer.fedoraproject.org/tools/vagrant/vagrant-nfs.html)
+If you are using Fedora, you must enable some services to your firewall using the command `firewall-cmd` to create a **synced folder with NFS**.
+
+Type the following commands:
+```bash
+sudo firewall-cmd --permanent --zone=libvirt --add-service=nfs3 \
+    && sudo firewall-cmd --permanent --zone=libvirt --add-service=nfs \
+    && sudo firewall-cmd --permanent --zone=libvirt --add-service=rpc-bind \
+    && sudo firewall-cmd --permanent --zone=libvirt --add-service=mountd \
+    && sudo firewall-cmd --reload
+```
+
+[**More informations in the Official Documentation of Fedora Developer - Vagrant**](https://developer.fedoraproject.org/tools/vagrant/vagrant-nfs.html)
