@@ -121,15 +121,33 @@ I personally chose `libvirt` as provider because it's native to most Linux Distr
 - `virsh undefine <vm-name>`: Removes the definition of a virtual machine, but does not delete its disk images.
 - `virsh console <vm-name>`: Connects to the console of a running virtual machine.
 
-I use the `qemu:///system` URI to connect to the QEMU hypervisor, here some command to list VMs in this environment (and NOT with the `qemu:///session` URI, the [**Official Documentation of `libvirt` - Networks**](https://vagrant-libvirt.github.io/vagrant-libvirt/configuration.html#networks) says that):
+We use the `qemu:///system` URI to connect to the QEMU hypervisor, here some command to list VMs in this environment (and NOT with the `qemu:///session` URI, the [**Official Documentation of `libvirt` - Networks**](https://vagrant-libvirt.github.io/vagrant-libvirt/configuration.html#networks) says that).
+
+In the Vagrantfile, you need to specify which URI to use for the libvirt connection, here the `qemu:///system` URI. The documentation says to explicitly disable the `qemu:///session` URI, passed to the `config.vm.provider` block.
+```rb
+    libvirt.qemu_use_session = false
+  end
+```
+
+> With this line, a sudo request appears to use this URI each times you `vagrant up`, for avoid that, add yourself to the `libvirt` group:
+```bash
+sudo usermod -a -G libvirt $(USER)
+```
+
+So, every time you need to check your VM and virtual networks status with `virsh`, passed the flag `--connect` with the argument `qemu:///system`:
 - `virsh --connect qemu:///system list --all`: Lists all virtual machines managed by the QEMU hypervisor.
 - `virsh --connect qemu:///system net-list --all`: Lists all virtual networks managed by the QEMU hypervisor.
 
-For remove the entire definition of a virtual machine, you can use the following command:
+For **DESTROY** and **UNDEFINE** the entire definition of a virtual machine, you can use the following command:
 ```sh
+virsh --connect qemu:///system destroy <vm-name>
 virsh --connect qemu:///system undefine --domain <vm-name> --remove-all-storage
-# Or
-virsh undefine --domain <vm-name> --remove-all-storage
+```
+
+Same for virtual networks:
+```bash
+virsh --connect qemu:///system net-destroy <network-name>
+virsh --connect qemu:///system net-undefine <network-name>
 ```
 
 ---
