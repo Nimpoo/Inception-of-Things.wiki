@@ -2,6 +2,8 @@
 
 **_Lightweight Kubernetes. Easy to install, half the memory, all in a binary of less than 100 MB._**
 
+_Kubernetes is a10-letters word tylized as K8s. So something half as big as Kubernetes would be a 5-letter word stylized as K3s. There is no long form of K3s and no official pronunciation._
+
 K3s is a lightweight, certified Kubernetes distribution designed for resource-constrained environments and edge computing. It simplifies the deployment and management of Kubernetes clusters by reducing the complexity and resource requirements typically associated with standard Kubernetes installations. K3s is particularly well-suited for IoT devices, edge locations, and development environments where a full-fledged Kubernetes cluster may be overkill.
 
 K3s was originally developed by Rancher Labs and has since become a popular choice for users looking to leverage Kubernetes in a more lightweight and efficient manner.
@@ -71,4 +73,76 @@ end
 
 > If you have followed the wiki until now, you should have finished the part 1 `p1` 🎉 !
 
+# 2 - K8s V.S. K3s
 
+It's important to understand the differences between K8s and K3s to choose the right solution for your needs.
+
+## 2.1 - What is K8s ?
+
+Kubernetes is an open-source system for **deploying and operating containers**. Clusters consist of a **centralized control plane** and multiple **worker Nodes**. The **control plane** is responsible for managing your containers and scheduling new instances onto **available Nodes**.
+
+All Kubernetes clusters run a set of **core components** that fulfill these functions, including the **Kubernetes API server**, **controller manager**, and **scheduler**, as well as a database that stores cluster data and a container runtime that actually runs containers on your Nodes. These components can be packaged in different ways or even replaced by alternative options, depending on the use case that a particular distribution targets.
+
+A vanilla distribution is maintained as part of the Kubernetes project, but this can be complex to set up and maintain: [**Kubeadm**](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/).
+
+## 2.2 - What is K3s ?
+
+K3s is a [**Cloud Native Computing Foundation**](https://www.cncf.io/) sandbox project now primarily maintained and supported by SUSE. It is generally considered production-ready and has gained a solid reputation as a production-grade lightweight Kubernetes distribution.
+
+K3s is a certified distribution, meaning it’s verified as fully compatible with all standard Kubernetes features. You can write regular Kubernetes manifest files and deploy them to your cluster using standard tools such as Kubectl and `Helm` ([Official documentation of Helm](https://helm.sh/)). However, there are several differences between K3s and upstream Kubernetes and other distributions.
+
+Unlike a standard Kubernetes install, K3s is packaged as a single binary available for the x86, ARM, and S390X compute architectures and less than 70MB to download. You can start a new cluster by simply running the binary on whichever machine you’re using — no extra dependencies are required. This makes K3s a great fit for resource-constrained IoT and edge computing scenarios, in addition to developer use on local workstations.
+
+## 2.3 - The differences between K8s and K3s
+
+1. **Design**:
+
+K3s is designed to be lightweight and easy to install, making it suitable for resource-constrained environments. It removes some non-essential features from K8s to reduce complexity and resource usage.
+
+2. **Resource requirements**
+
+K3s is optimized for environments with limited resources; it requires less memory and CPU power. Due to its complexity and feature set K8s typically requires substantial resources, including memory, CPU, and storage.
+
+3. **Components**
+
+K8s has many **external dependencies**, such as `etcd` for data storage, and components like `kube-apiserver`, `kube-controller-manager`, and `kube-scheduler`, all running as separate services.
+
+K3s **eliminates many non-essential components and uses a single binary**, making it easier and faster to deploy. It removes additional cloud provider dependencies and replaces `etcd` (the distributed key-value store used by K8s) with an embedded SQLite database by default, though it can be configured to use `etcd` if needed.
+
+4. **Installation and Maintenance**
+
+K3s’s **single-binary approach simplifies upgrades**, making it an attractive option for those looking for **minimal maintenance**. K8s, on the other hand, is known for a **more complex installation process that requires a series of steps and configurations, which can be challenging for beginners**.
+
+Managed Kubernetes services can simplify K8s installation, but without them, the setup requires a deeper understanding of its components.
+
+5. **Use Cases**
+
+K8s is primarily **intended for large**, **enterprise-grade applications in production environments where high scalability**, **robustness**, and other advanced features are critical. K3s is **<ins>ideal</ins> for edge computing**, **development**, and **small deployments**. It’s commonly used in scenarios like running Kubernetes on IoT devices, at the network edge, or in local development.
+
+In testing and local development environments, K3s is also useful for emulating Kubernetes using fewer resources, allowing developers to test Kubernetes functionality without needing a full-scale K8s setup.
+
+6. **Security**
+
+K8s was designed with **multi-tenant and enterprise-grade security requirements in mind**. It includes a wide range of security features such as <ins>Role-Based Access Control (RBAC), Network Policies, and extensive options for managing secrets and encryption</ins>.
+
+Although K3s **supports RBAC and Network Policies**, it **omits some security features by default to minimize resource usage**. Though it supports `helm` charts and other Kubernetes-native security tools if necessary, **it’s generally optimized for single-tenant environments or edge deployments**, where the attack surface may be smaller.
+
+|                  | Kubernetes (K8s)                | K3s                          |
+|------------------|---------------------------------|------------------------------|
+| Design           | Full-featured, enterprise-grade | Lightweight, edge and IoT-focused |
+| Resources        | High resource demands           | Optimized for low-resource environments |
+| Components       | Multi-component, uses etcd      | Single binary, SQLite default (etcd optional) |
+| Installation     | Complex setup                   | Simple, single-binary installation |
+| Use cases        | Large-scale production          | Edge, IoT, local dev, and small clusters |
+| Security         | Advanced, multi-tenant          | Basic, single-tenant; manual hardening needed |
+| Performance      | High scalability for extensive workloads | Efficient in limited environments, faster setup |
+| Community support| Strong, with a vast community and tooling | Growing community, more limited tooling |
+
+**To conclude, K8s and K3s serve different purposes and use cases.**
+
+- K8s is the go-to choice for large-scale, enterprise-grade applications requiring extensive features and scalability.
+- K3s is tailored for lightweight, resource-constrained environments, making it ideal for edge computing, IoT, and development scenarios.
+
+Understanding these differences can help organizations choose the right Kubernetes solution for their specific needs.
+
+For more information, you can refer to the source we used for this part: [**Spaceflit - K3s vs K8s**](https://spacelift.io/blog/k3s-vs-k8s).
