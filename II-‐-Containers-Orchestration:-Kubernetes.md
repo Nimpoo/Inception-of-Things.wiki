@@ -253,3 +253,9 @@ It's an API object that manages external access to services in a cluster, typica
 >It's a little more complicated than that, but that's the gist of it. It's strongly recommended to check the official documentation for more details.
 
 [**Official Documentation of Kubernetes - Ingress**](https://kubernetes.io/docs/concepts/services-networking/ingress/)
+
+#
+
+Here's a very comprehensive schema of how Kubernetes works to finish this chapter:
+
+![Kubernetes Architecture](assets/kubernetes.png)
