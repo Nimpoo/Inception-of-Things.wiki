@@ -18,7 +18,7 @@ Instead of this documentation, the real objective of this repo is to do some exe
 
 # For Fedora users
 
-If you are using Fedora, you must enable some services to your firewall using the command `firewall-cmd` to create a **synced folder with NFS**.
+If you are using Fedora as the **host machine**, you must enable some services to your firewall using the command `firewall-cmd` to create a **synced folder with NFS**.
 
 Type the following commands:
 ```bash
