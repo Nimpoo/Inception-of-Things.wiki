@@ -178,6 +178,10 @@ spec:
 
 [Very useful Documentation about Nodes and Pods: **Viewing Pods and Nodes**](https://kubernetes.io/docs/tutorials/kubernetes-basics/explore/explore-intro/)
 
+Another illustration of what is a Pod:
+
+![Pod Illustration](assets/pod.png)
+
 # 6 - Service
 
 Expose an application running in your cluster behind a single outward-facing endpoint, even when the workload is split across multiple backends. A Service is a Kubernetes object that exposes an application running on a set of Pods as a network service. Services provide an abstraction that defines a policy for accessing a group of Pods.
