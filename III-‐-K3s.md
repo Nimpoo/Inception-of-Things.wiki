@@ -73,11 +73,24 @@ end
 
 > If you have followed the wiki until now, you should have finished the part 1 `p1` 🎉 !
 
-# 2 - K8s V.S. K3s
+## 1.4 - Server and Agent
+
+As we have seen, a `node` can be either a server or an agent.
+
+- **Server node**: it's defined as a host running the `k3s server` command, with control-plane and datastore components managed by K3s.
+- **Agent node**: it's defined as a host running the `k3s agent` command, without any datastore or control-plane components.
+
+Both the server and the agent nodes run the `kubelet`, container runtime, and CNI.
+
+On the [**Official Documentation of K3s - Architecture**](https://docs.k3s.io/architecture), you can find a beautiful schema illustrating the architecture of K3s:
+
+![K3s Architecture](assets/k3s_architecture.svg)
+
+# 3 - K8s V.S. K3s
 
 It's important to understand the differences between K8s and K3s to choose the right solution for your needs.
 
-## 2.1 - What is K8s ?
+## 3.1 - What is K8s ?
 
 Kubernetes is an open-source system for **deploying and operating containers**. Clusters consist of a **centralized control plane** and multiple **worker Nodes**. The **control plane** is responsible for managing your containers and scheduling new instances onto **available Nodes**.
 
@@ -85,7 +98,7 @@ All Kubernetes clusters run a set of **core components** that fulfill these func
 
 A vanilla distribution is maintained as part of the Kubernetes project, but this can be complex to set up and maintain: [**Kubeadm**](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/).
 
-## 2.2 - What is K3s ?
+## 3.2 - What is K3s ?
 
 K3s is a [**Cloud Native Computing Foundation**](https://www.cncf.io/) sandbox project now primarily maintained and supported by SUSE. It is generally considered production-ready and has gained a solid reputation as a production-grade lightweight Kubernetes distribution.
 
@@ -93,7 +106,7 @@ K3s is a certified distribution, meaning it’s verified as fully compatible wit
 
 Unlike a standard Kubernetes install, K3s is packaged as a single binary available for the x86, ARM, and S390X compute architectures and less than 70MB to download. You can start a new cluster by simply running the binary on whichever machine you’re using — no extra dependencies are required. This makes K3s a great fit for resource-constrained IoT and edge computing scenarios, in addition to developer use on local workstations.
 
-## 2.3 - The differences between K8s and K3s
+## 3.3 - The differences between K8s and K3s
 
 1. **Design**:
 
