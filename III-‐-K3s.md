@@ -159,3 +159,7 @@ Although K3s **supports RBAC and Network Policies**, it **omits some security fe
 Understanding these differences can help organizations choose the right Kubernetes solution for their specific needs.
 
 For more information, you can refer to the source we used for this part: [**Spaceflit - K3s vs K8s**](https://spacelift.io/blog/k3s-vs-k8s).
+
+---
+
+For the next chapter, we will see concretely how to deploy applications on our K3s cluster.
