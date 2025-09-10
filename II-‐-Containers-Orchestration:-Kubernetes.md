@@ -192,7 +192,7 @@ Expose an application running in your cluster behind a single outward-facing end
 
 3. **Service discovery**: Services enable applications inside the cluster to discover and communicate with each other.
 
-Il existe plusieurs types de Services dans Kubernetes :
+There are several types of Services in Kubernetes, each designed for different use cases:
 
 - **`ClusterIP`**: The **default type**. The Service is exposed on an internal IP within the cluster, making it accessible only from inside the cluster.
 - **`NodePort`**: Exposes the Service on each node’s IP at a static port, allowing access from outside the cluster using the node’s IP and that port.
