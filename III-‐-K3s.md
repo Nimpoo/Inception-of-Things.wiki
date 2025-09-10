@@ -86,11 +86,11 @@ On the [**Official Documentation of K3s - Architecture**](https://docs.k3s.io/ar
 
 ![K3s Architecture](assets/k3s_architecture.svg)
 
-# 3 - K8s V.S. K3s
+# 2 - K8s V.S. K3s
 
 It's important to understand the differences between K8s and K3s to choose the right solution for your needs.
 
-## 3.1 - What is K8s ?
+## 2.1 - What is K8s ?
 
 Kubernetes is an open-source system for **deploying and operating containers**. Clusters consist of a **centralized control plane** and multiple **worker Nodes**. The **control plane** is responsible for managing your containers and scheduling new instances onto **available Nodes**.
 
@@ -98,7 +98,7 @@ All Kubernetes clusters run a set of **core components** that fulfill these func
 
 A vanilla distribution is maintained as part of the Kubernetes project, but this can be complex to set up and maintain: [**Kubeadm**](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/).
 
-## 3.2 - What is K3s ?
+## 2.2 - What is K3s ?
 
 K3s is a [**Cloud Native Computing Foundation**](https://www.cncf.io/) sandbox project now primarily maintained and supported by SUSE. It is generally considered production-ready and has gained a solid reputation as a production-grade lightweight Kubernetes distribution.
 
@@ -106,7 +106,7 @@ K3s is a certified distribution, meaning it’s verified as fully compatible wit
 
 Unlike a standard Kubernetes install, K3s is packaged as a single binary available for the x86, ARM, and S390X compute architectures and less than 70MB to download. You can start a new cluster by simply running the binary on whichever machine you’re using — no extra dependencies are required. This makes K3s a great fit for resource-constrained IoT and edge computing scenarios, in addition to developer use on local workstations.
 
-## 3.3 - The differences between K8s and K3s
+## 2.3 - The differences between K8s and K3s
 
 1. **Design**:
 
