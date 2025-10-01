@@ -110,6 +110,39 @@ If you only want the server node, you can create a cluster with the following co
 $ sudo k3d cluster create --no-lb --agents 0 test
 ```
 
+We can also check if any namespace is created in our cluster:
+
+```bash
+$ sudo kubectl get namespaces
+NAME              STATUS   AGE
+default           Active   4m26s
+kube-node-lease   Active   4m26s
+kube-public       Active   4m26s
+kube-system       Active   4m26s
+$ 
+```
+
+We can see that 4 **initial namespaces** are created by default in our cluster:
+- `default`: This is the default namespace in Kubernetes. If you don't specify a namespace when creating resources, they will be created in the default namespace, you can't delete this namespace for this reason.
+- `kube-node-lease`: This namespace is used for the lease objects associated with each node in the cluster. It helps with node management and availability. You can delete this namespace, but it's not recommended as it is used by the Kubernetes control plane to manage node leases.
+- `kube-public`: This namespace is used for resources that should be accessible to all users in the cluster. It is typically used for public resources like ConfigMaps or Secrets that need to be shared across namespaces. The public aspect of this namespace is only a convention, not an explicit rule.
+- `kube-system`: This namespace is used for system components and resources that are managed by Kubernetes itself. It includes components like the `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, and other essential services required for the cluster to function properly. It runs several pods and services that are critical for the operation of the Kubernetes cluster:
+
+```bash
+$ sudo kubectl get pods -n kube-system -o wide
+NAME                                      READY   STATUS      RESTARTS   AGE   IP          NODE                NOMINATED NODE   READINESS GATES
+coredns-ccb96694c-hlwlk                   1/1     Running     0          10m   10.42.0.4   k3d-test-server-0   <none>           <none>
+helm-install-traefik-crd-prp2b            0/1     Completed   0          10m   10.42.0.2   k3d-test-server-0   <none>           <none>
+helm-install-traefik-jvkvz                0/1     Completed   1          10m   10.42.0.3   k3d-test-server-0   <none>           <none>
+local-path-provisioner-5cf85fd84d-6zssp   1/1     Running     0          10m   10.42.0.5   k3d-test-server-0   <none>           <none>
+metrics-server-5985cbc9d7-w4lmf           1/1     Running     0          10m   10.42.0.6   k3d-test-server-0   <none>           <none>
+svclb-traefik-3055e73d-g2b85              2/2     Running     0          10m   10.42.0.7   k3d-test-server-0   <none>           <none>
+traefik-5d45fc8cc9-99vvh                  1/1     Running     0          10m   10.42.0.8   k3d-test-server-0   <none>           <none>
+$ 
+```
+
+> For more information about these namespaces, you can refer to the [**Official Documentation of Kubernetes about Namespaces**](https://kubernetes.io/fr/docs/concepts/overview/working-with-objects/namespaces/#namespaces-initiaux).
+
 **<ins>So K3d create a cluster, and create containers for each Node in the cluster: 1 container = 1 Node. Each container runs a lightweight version of Kubernetes (k3s) and is isolated from the host system and other containers.</ins>**
 K3d is used for create a local Kubernetes cluster for development and testing purposes, and using K3s. It's perfect for learning and experimenting with Kubernetes without the overhead of setting up a full-fledged cluster.
 
@@ -164,4 +197,115 @@ It's time to see what is CI/CD.
 
 ## 2.2 - CI/CD Concept
 
+**CI/CD**, for "Continuous Integration and Continuous Delivery/Deployment", is a set of practices and principles that aim to automate and streamline the software development and delivery process. CI/CD is a crucial aspect of modern DevOps practices, enabling teams to deliver high-quality software quickly and reliably.
 
+**CI/CD** is a way to develop and deliver software and applications more efficiently and reliably by automating the build, test, and deployment processes, it's possible to deliver new updates at any time as required, and not wait some months for a new release, and answer quickly to market demands or user feedback.
+
+When someone talks about CI/CD, they often refer to the entire process of software development and delivery, which includes both **Continuous Integration (CI)**, **Continuous Delivery (CD)** AND **Continuous Deployment (CD)**. _(Yes, there are two meanings for CD)_
+
+Let's break down this concept into several key components:
+
+### 2.2.1 - Pipeline CI/CD
+
+What we call a **Pipeline** CI/CD is a <ins>series of automated steps that take code from development to production</ins>. A typical CI/CD pipeline consists of several stages, including:
+
+1. **Source Code Management**: The pipeline starts with a version control system (like Git) where developers commit their code changes. This serves as the single source of truth for the codebase.
+2. **Build**: In this stage, the code is compiled, dependencies are resolved, and the application is built into an executable format. This may involve creating container images if the application is containerized.
+3. **Test**: Automated tests are executed to validate the functionality, performance, and security of the application. This can include unit tests, integration tests, and end-to-end tests.
+4. **Artifact Management**: The built artifacts (e.g., binaries, container images) are stored in an artifact repository for later use in the deployment stage.
+5. **Deployment**: The application is deployed to various environments, such as staging and production. This stage may involve rolling updates, blue-green deployments, or canary releases to minimize downtime and ensure a smooth transition.
+6. **Monitoring and Feedback**: Once the application is deployed, monitoring tools are used to track its performance and health. Feedback from users and monitoring systems is collected to identify any issues or areas for improvement.
+
+This is the famous schema of a CI/CD pipeline that you can find in many articles about CI/CD.
+
+![CI/CD Pipeline](assets/CICD_pipeline.png)
+
+**The CI/CD pipeline is a processus with a series of automated steps that take code from development to production, ensuring that software is built, tested, and deployed in a consistent and reliable manner, this is the core of CI/CD.**
+
+Links:
+- https://www.fortinet.com/fr/resources/cyberglossary/ci-cd-pipeline
+- https://www.civo.com/blog/the-role-of-the-ci-cd-pipeline-in-cloud-computing
+- https://www.redhat.com/fr/topics/devops/what-is-ci-cd
+- https://www.redhat.com/fr/topics/devops/what-cicd-pipeline
+
+### 2.2.2 - Continuous Integration (CI)
+
+**Continuous Integration (CI)** is a software development practice where developers frequently integrate their code changes into a shared repository, typically multiple times a day. Each integration is automatically verified by running automated tests and builds to detect errors and issues early in the development process.
+
+The "CI" is an **automation process for developers that facilitates more frequent merging of code changes back to a shared branch, or “trunk”**. As these updates are made, automated testing steps are triggered to ensure the reliability of merged code changes. 
+
+In modern application development, the goal is to have multiple developers working simultaneously on different features of the same app. However, if an organization is set up to merge all branching source code together on one day (known as “merge day”), the resulting work can be tedious, manual, and time-intensive.
+
+that once a developer’s changes to an application are merged, those changes are validated by automatically building the application and running different levels of automated testing, typically unit and integration tests, to ensure the changes haven’t broken the app. This means testing everything from classes and function to the different modules that comprise the entire app. One of the benefits of CI is that if automated testing discovers a conflict between new and existing code, it is easier to fix those bugs quickly and often.
+
+![Continuous Integration Workflow](assets/CI.png)
+
+Links:
+- https://www.redhat.com/en/topics/devops/what-is-ci-cd
+- https://www.atlassian.com/fr/continuous-delivery/continuous-integration
+- https://www.tierpoint.com/blog/benefits-of-continuous-integration/
+
+### 2.2.3 - Continuous Delivery (CD)
+
+**Continuous delivery** automates the release of validated code to a repository following the automation of builds and unit and integration testing in CI. So, in order to have an effective continuous delivery process, it’s important that CI is already built into your development pipeline.
+
+In continuous delivery, **every stage—from the merger of code changes to the delivery of production-ready builds—involves test automation and code release automation**. At the end of that process, the operations team is able to swiftly deploy an app to production.
+
+Continuous delivery usually means a developer’s changes to an application are automatically bug tested and uploaded to a repository (like GitHub or a container registry), where they can then be deployed to a live production environment by the operations team. <ins>It’s an answer to the problem of poor visibility and communication between dev and business teams</ins>. To that end, the purpose of continuous delivery is to **have a codebase that is always ready for deployment to a production environment, and ensure that it takes minimal effort to deploy new code**.
+
+![Continuous Delivery Workflow](assets/CD.png)
+
+Links:
+- https://www.redhat.com/en/topics/devops/what-is-ci-cd
+- - https://www.altexsoft.com/blog/continuous-delivery-and-integration-rapid-updates-by-automating-quality-assurance/
+
+### 2.2.4 - Continuous Deployment (CD)
+
+The final stage of a mature CI/CD pipeline is **continuous deployment**. <ins>Continuous deployment is an extension of continuous delivery</ins>, and can refer to automating the release of a developer’s changes from the repository to production, where it is usable by customers.
+
+In practice, continuous deployment means that **a developer’s change to a cloud application could go live within minutes of writing it** (assuming it passes automated testing). This makes it <ins>much easier to continuously receive and incorporate user feedback</ins>. **Taken together, all of these connected CI/CD practices make the deployment process less risky, whereby it’s easier to release changes to apps in small pieces, rather than all at once**.
+
+![Continuous Deployment Workflow](assets/CD_deployment.png)
+
+Links:
+- https://www.redhat.com/en/topics/devops/what-is-ci-cd
+- https://www.redhat.com/en/topics/devops/what-is-continuous-delivery
+
+### 2.2.5 - Differences between Continuous Delivery and Continuous Deployment
+
+**Continuous Delivery** and **Continuous Deployment** are two related but distinct practices in the software development lifecycle that focus on automating the release process. While they share similarities, there are key differences between the two:
+| Aspect                     | Continuous Delivery (CD)                                      | Continuous Deployment (CD)                                   |
+|----------------------------|---------------------------------------------------------------|--------------------------------------------------------------|
+| Definition                 | Continuous Delivery is the practice of automatically preparing code changes for release to a production environment. | Continuous Deployment is the practice of automatically deploying code changes to a production environment without manual intervention. |
+| Deployment to Production   | In Continuous Delivery, code changes are automatically tested and prepared for deployment, but the actual deployment to production is a manual step that requires approval. | In Continuous Deployment, code changes that pass automated tests are automatically deployed to production without any manual approval. |
+| Frequency                   | Code changes are prepared for release frequently, but the actual deployment to production may happen less frequently, depending on business needs and release schedules. | Code changes are deployed to production as soon as they pass automated tests, often multiple times a day. |
+| Risk Management            | Continuous Delivery allows for more control over the deployment process, as manual approval is required before changes are released to production. This can help mitigate risks associated with deploying new code. | Continuous Deployment involves a higher level of automation, which can lead to faster releases but may also increase the risk of introducing bugs or issues into production if not properly managed. |
+| Use Cases                  | Continuous Delivery is often used in environments where regulatory compliance or business requirements necessitate manual approval before deploying changes to production. | Continuous Deployment is commonly used in agile development environments where rapid iteration and frequent releases are prioritized. |
+
+Links:
+- https://www.redhat.com/en/topics/devops/what-is-continuous-delivery
+- https://aws.amazon.com/devops/continuous-delivery/
+- https://www.atlassian.com/continuous-delivery/principles/continuous-integration-vs-delivery-vs-deployment
+
+## 2.3 - Argo CD Overview
+
+Here we are: **<ins>WHAT IS ARGO CD?</ins>**
+
+Argo CD is a **declarative**, **GitOps continuous delivery tool** for Kubernetes. <ins>It allows you to manage your Kubernetes resources **USING GIT AS THE SINGLE SOURCE OF TRUTH**</ins>. With Argo CD, you can **define your application’s desired state in a Git repository**, and Argo CD will automatically ensure that your Kubernetes cluster matches that state.
+
+Key features of Argo CD include:
+
+- **Declarative GitOps**: Define your application’s desired state in Git, and let Argo CD handle the deployment and synchronization.
+- **Automated Syncing**: Argo CD continuously monitors your Git repository and automatically syncs changes to your Kubernetes cluster.
+- **Rollbacks and History**: Easily roll back to previous application versions and view the history of changes.
+- **Multi-Cluster Support**: Manage applications across multiple Kubernetes clusters from a single Argo CD instance.
+
+In summary, Argo CD simplifies the continuous delivery process for Kubernetes applications by leveraging GitOps principles, making it easier to manage and deploy applications in a declarative manner.
+
+![Argo CD Architecture](assets/ArgoCD_architecture.png)
+
+- **Argo CD is implemented as a Kubernetes controller that continuously monitors running applications and compares their current, live state against the desired target state (as specified in the Git repository).** If the live state deviates from the target state, Argo CD can automatically or manually apply the necessary changes to bring the live state back in line with the target state.
+
+- A deployed application whose live state deviates from the target state is considered **`OutOfSync`**. An application whose live state matches the target state is considered **`Synced`**.
+
+Here's the [**list of all features of Argo CD**](https://argo-cd.readthedocs.io/en/stable/#features).
