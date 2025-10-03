@@ -309,3 +309,153 @@ In summary, Argo CD simplifies the continuous delivery process for Kubernetes ap
 - A deployed application whose live state deviates from the target state is considered **`OutOfSync`**. An application whose live state matches the target state is considered **`Synced`**.
 
 Here's the [**list of all features of Argo CD**](https://argo-cd.readthedocs.io/en/stable/#features).
+
+## 2.4 - Using Argo CD
+
+Argo CD can be a pretty ambiguous tool to use, because it has many ways to be used, but we will see the main ways to use it.
+
+### 2.4.1 - Install Argo CD in your Kubernetes Cluster
+
+FIRST, you need to install Argo CD in your Kubernetes cluster.
+
+_What is that means?_
+
+Argo CD is a Kubernetes-native application, which means it runs inside a Kubernetes cluster. To use Argo CD, you need to deploy it to your cluster first, [the cluster we deployed with K3d](https://github.com/Nimpoo/Inception-of-Things/wiki/V-%E2%80%90-ArgoCD,-CI-CD,-GitOps-Model#12---using-k3d).
+
+All the following steps can be found in the [**Official Documentation of Argo CD - Getting Started**](https://argo-cd.readthedocs.io/en/stable/getting_started/#4-login-using-the-cli).
+
+First, you need to create a namespace for Argo CD:
+
+```bash
+$ sudo kubectl create namespace argocd
+namespace/argocd created
+$ 
+```
+
+After that, `apply` the Argo CD installation manifests:
+
+```bash
+sudo kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+```
+
+SECOND, install the Argo CD CLI `argocd` on your local machine. You can find the installation instructions for your operating system in the [**Official Documentation of Argo CD - Install the CLI**](https://argo-cd.readthedocs.io/en/stable/cli_installation/).
+
+For me, I will install it on a Linux machine with the following command:
+
+```bash
+curl -sSL -o argocd-linux-amd64 https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
+sudo install -m 555 argocd-linux-amd64 /usr/local/bin/argocd
+rm argocd-linux-amd64
+```
+
+**Argo CD CLI and Argo CD Server are two different things. The CLI is a command-line tool that you can use to interact with the Argo CD server, which is the main component of Argo CD that runs inside your Kubernetes cluster.**
+
+### 2.4.2 - Access the Argo CD API Server and Argo CD CLI
+
+Now, you have your Argo CD server running in your Kubernetes cluster, but you need to access it. You have several ways to access the Argo CD API server that you can find in the [**Official Documentation of Argo CD - Accessing the API Server**](https://argo-cd.readthedocs.io/en/stable/getting_started/#3-access-the-argo-cd-api-server). We will port-forward the Argo CD API server to access it.
+
+```bash
+sudo kubectl port-forward svc/argocd-server -n argocd 8080:443
+```
+
+And now you can access the Argo CD API server at `https://localhost:8080`. But before accessing it, you need to login with the Argo CD CLI, change the password of the `admin` user, delete the `secret` that store the auto-generated password and then access the Argo CD Web UI.
+
+```bash
+sudo argocd admin initial-password -n argocd
+```
+
+This command retrieves the initial password for the `admin` user in Argo CD. The password is stored in a Kubernetes secret named `argocd-initial-admin-secret` in the `argocd` namespace. The command extracts the password from the secret and displays it in the terminal.
+
+Then, you can login with the Argo CD CLI:
+
+```bash
+$ sudo argocd login localhost:8080
+WARNING: server certificate had error: tls: failed to verify certificate: x509: certificate signed by unknown authority. Proceed insecurely (y/n)? y
+Username: admin
+Password: 
+'admin:login' logged in successfully
+Context 'localhost:8080' updated
+$ 
+```
+
+You can now change the password of the `admin` user:
+
+```bash
+$ sudo argocd account update-password
+Current password: 
+New password:
+Confirm new password:
+Password updated
+Context 'localhost:8080' updated
+$ 
+```
+
+And finally, you can delete the `secret` that store the auto-generated password:
+
+```bash
+$ sudo kubectl delete secret -n argocd argocd-initial-admin-secret
+secret "argocd-initial-admin-secret" deleted from argocd namespace
+$ 
+```
+
+You can add the context of your cluster to the Argo CD CLI:
+
+```bash
+$ sudo argocd cluster add <context-name>
+WARNING: This will create a service account `argocd-manager` on the cluster referenced by context `k3d-p3-cluster` with full cluster level privileges. Do you want to continue [y/N]? y
+{"level":"info","msg":"ServiceAccount \"argocd-manager\" already exists in namespace \"kube-system\"","time":"2025-10-03T15:22:07+02:00"}
+{"level":"info","msg":"ClusterRole \"argocd-manager-role\" updated","time":"2025-10-03T15:22:07+02:00"}
+{"level":"info","msg":"ClusterRoleBinding \"argocd-manager-role-binding\" updated","time":"2025-10-03T15:22:07+02:00"}
+{"level":"info","msg":"Using existing bearer token secret \"argocd-manager-long-lived-token\" for ServiceAccount \"argocd-manager\"","time":"2025-10-03T15:22:07+02:00"}
+Cluster 'https://172.18.0.2:6443' added
+$ 
+```
+
+### WARNING
+
+If you have an error like this after the 4 `INFO` logs:
+
+```bash
+{"level":"fatal","msg":"rpc error: code = Unknown desc = error getting server version: failed to get server version: Get \"https://0.0.0.0:36199/version?timeout=32s\": dial tcp 0.0.0.0:36199: connect: connection refused","time":"2025-10-03T15:20:06+02:00"}
+```
+
+It's because, in your `config` file of `kubectl`, the `server` of your cluster has the wrong IP address. You can check the config file with the following command:
+
+```bash
+$ sudo kubectl config view
+apiVersion: v1
+clusters:
+- cluster:
+    certificate-authority-data: DATA+OMITTED
+    server: https://0.0.0.0:36199 # <- Here is the problem
+  name: k3d-p3-cluster
+contexts:
+- context:
+...
+$ 
+```
+
+You can edit this file, it's generally located at `~/.kube/config` (but in my case, it was located at `/root/.kube/config` because I used `sudo` for all the commands). You need to change the `server` IP address to the correct one, you can find it with the following command:
+
+```bash
+$ sudo kubectl cluster-info
+Kubernetes control plane is running at https://172.18.0.2:6443
+CoreDNS is running at https://172.18.0.2:6443/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+Metrics-server is running at https://172.18.0.2:6443/api/v1/namespaces/kube-system/services/https:metrics-server:https/proxy
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+$ 
+```
+
+Or you can display all the endpoints of the clusters running:
+
+```bash
+$ sudo kubectl get endpoints
+NAME         ENDPOINTS         AGE
+kubernetes   172.18.0.2:6443   3h34m
+$ 
+```
+
+> For resolving this issue, I found this issue on GitHub: https://github.com/argoproj/argo-cd/issues/4204#issuecomment-1040210354
+
+And after all that, you can go to the Argo CD Web UI at `https://localhost:8080` and login with the `admin` user and the password you set earlier.
