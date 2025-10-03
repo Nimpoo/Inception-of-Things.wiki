@@ -411,6 +411,10 @@ Cluster 'https://172.18.0.2:6443' added
 $ 
 ```
 
+_Why do we need to add the context of our cluster to the Argo CD CLI?_
+
+Argo CD needs to communicate with your Kubernetes cluster to deploy and manage applications. By adding the context of your cluster to the Argo CD CLI, you are allowing Argo CD to authenticate and interact with your cluster using the credentials and configuration specified in that context.
+
 ### WARNING
 
 If you have an error like this after the 4 `INFO` logs:
