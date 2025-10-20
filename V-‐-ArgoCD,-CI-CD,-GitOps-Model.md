@@ -358,6 +358,17 @@ Now, you have your Argo CD server running in your Kubernetes cluster, but you ne
 sudo kubectl port-forward svc/argocd-server -n argocd 8080:443
 ```
 
+> You need to wait a few seconds until the pod that runs the Argo CD API server is in the `Running` state. You can check the status of the pods in the `argocd` namespace with the following command:
+
+```bash
+$ sudo kubectl get pods -n argocd
+NAME                                      READY   STATUS    RESTARTS   AGE
+...
+argocd-server-78484d9d9d-d2q56                      0/1     ContainerCreating   0          1s
+...
+$ 
+```
+
 And now you can access the Argo CD API server at `https://localhost:8080`. But before accessing it, you need to login with the Argo CD CLI, change the password of the `admin` user, delete the `secret` that store the auto-generated password and then access the Argo CD Web UI.
 
 ```bash
@@ -462,4 +473,88 @@ $
 
 > For resolving this issue, I found this issue on GitHub: https://github.com/argoproj/argo-cd/issues/4204#issuecomment-1040210354
 
-And after all that, you can go to the Argo CD Web UI at `https://localhost:8080` and login with the `admin` user and the password you set earlier.
+And after all that, you can go to the Argo CD Web UI at `https://localhost:8080` and login with the `admin` user and the password you set earlier.<br /><br />
+
+#### **IMPORTANT EDIT**
+You're not supposed to add the context of your cluster to the Argo CD CLI if your Argo CD server is running in the same cluster. You can skip this step if it's the case, we will see that in the next section.
+
+## 2.5 - Looking around Argo CD
+
+__The commands that shows information with `argocd` CLI can also be found in the dashboard of Argo CD Web UI directly.__
+
+- If we list the cluster that Argo CD knows about:
+```bash
+$ sudo argocd cluster list
+SERVER                          NAME        VERSION  STATUS   MESSAGE                                                  PROJECT
+https://kubernetes.default.svc  in-cluster           Unknown  Cluster has no applications and is not being monitored.
+$ 
+```
+The cluster `https://kubernetes.default.svc` with the name `in-cluster` is the cluster where Argo CD is running. This is the default behavior of Argo CD when it's installed in a Kubernetes cluster, it automatically adds the cluster where it's running as a managed cluster, and you cannot remove it. And it's absolutely not necessary to add the context of your cluster to the Argo CD CLI if your Argo CD server is running in the same cluster, because Argo CD already knows about this cluster. We showed how we add a new context to Argo CD CLI in the previous section, but it's not necessary in this case.
+
+If you already added the context of your cluster to the Argo CD CLI, you can see that there are now 2 clusters listed:
+
+```bash
+$ sudo argocd cluster list
+SERVER                          NAME        VERSION  STATUS   MESSAGE                                                  PROJECT
+https://kubernetes.default.svc  in-cluster           Unknown  Cluster has no applications and is not being monitored.
+https://172.18.0.2:6443          k3d-p3-cluster  v1.21.5  Unknown  Cluster has no applications and is not being monitored.
+$ 
+```
+
+And if you want to remove the added cluster, you can use the following command:
+
+```bash
+$ sudo argocd cluster rm https://172.18.0.2:6443
+Cluster 'k3d-p3-cluster' removed
+{"level":"info","msg":"ClusterRoleBinding \"argocd-manager-role-binding\" deleted","time":"2025-10-20T12:39:17+02:00"}
+{"level":"info","msg":"ClusterRole \"argocd-manager-role\" deleted","time":"2025-10-20T12:39:17+02:00"}
+{"level":"info","msg":"ServiceAccount \"argocd-manager\" deleted","time":"2025-10-20T12:39:17+02:00"}
+$ 
+```
+
+You can use the name or the server URL to remove the cluster.
+
+- If we list the applications that Argo CD manages:
+```bash
+$ sudo argocd app list
+NAME  CLUSTER  NAMESPACE  PROJECT  STATUS  HEALTH  SYNCPOLICY  CONDITIONS  REPO  PATH  TARGET
+$ 
+```
+No application is created yet, so the list is empty.
+
+More information about `in-cluster` in the [**Official Documentation of Argo CD**](https://argo-cd.readthedocs.io/en/stable/operator-manual/upgrading/2.14-3.0/#using-clusterinclusterenabled-false).
+
+- If we list the accounts that Argo CD knows about:
+```bash
+$ sudo argocd account list
+NAME   ENABLED  CAPABILITIES
+admin  true     login
+$ 
+```
+Only the `admin` account is created by default.
+
+- If we list the projects that Argo CD manages:
+```bash
+$ sudo argocd proj list
+NAME     DESCRIPTION  DESTINATIONS  SOURCES  CLUSTER-RESOURCE-WHITELIST  NAMESPACE-RESOURCE-BLACKLIST  SIGNATURE-KEYS  ORPHANED-RESOURCES  DESTINATION-SERVICE-ACCOUNTS
+default               *,*           *        */*                         <none>                        <none>          disabled            <none>
+$ 
+```
+Only the `default` project is created by default.
+
+_What is a `project` in Argo CD?_
+
+The documentation says (it cannot be better explained than that):
+> Projects provide a logical grouping of applications, which is useful when Argo CD is used by multiple teams. Projects provide the following features:<br />- restrict what may be deployed (trusted Git source repositories)<br />- restrict where apps may be deployed to (destination clusters and namespaces)<br />- restrict what kinds of objects may or may not be deployed (e.g. RBAC, CRDs, DaemonSets, NetworkPolicy etc...)<br />- defining project roles to provide application RBAC (bound to OIDC groups and/or JWT tokens)
+
+So projects are a way to group applications and define policies for them, you can found the [**Official Documentation of Argo CD about Projects**](https://argo-cd.readthedocs.io/en/stable/user-guide/projects/).
+
+_And what is this `default` project?_
+
+The `default` project is the default project that is created when you install Argo CD. It has no restrictions, which means that applications can be deployed to any cluster and namespace, and can use any Git source repository. It's **recommended** to create your own projects with specific restrictions for your applications, and not use the `default` project for production applications.
+
+This project is useful for testing and learning purposes, but it's not recommended to use it in production environments. You can modify it, but cannot delete it.
+
+You can remove all the permissions of the `default` project to make it more secure, more information in the [**Official Documentation of Argo CD about Project - The Default Project**](https://argo-cd.readthedocs.io/en/stable/user-guide/projects/#the-default-project).
+
+# 3 - Time to Deploy an Application with Argo CD
