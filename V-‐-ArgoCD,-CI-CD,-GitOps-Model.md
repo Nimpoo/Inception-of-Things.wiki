@@ -558,3 +558,84 @@ This project is useful for testing and learning purposes, but it's not recommend
 You can remove all the permissions of the `default` project to make it more secure, more information in the [**Official Documentation of Argo CD about Project - The Default Project**](https://argo-cd.readthedocs.io/en/stable/user-guide/projects/#the-default-project).
 
 # 3 - Time to Deploy an Application with Argo CD
+
+It's time to do something concrete with Argo CD. We will deploy a simple application to our Kubernetes cluster using Argo CD, using our own Git repository that contains the manifests of the application, and our own container image stored in Docker Hub.
+
+## 3.1 - Prepare the Docker Image
+
+First, we need to create a simple application and build a Docker image for it. For this example, we will create an image that runs Doom. We use that image: https://hub.docker.com/r/kasmweb/doom
+
+For the `Dockerfile`, we hasn't done anything special, we just used the `kasmweb/doom` image from Docker Hub:
+
+```Dockerfile
+FROM kasmweb/doom:latest
+```
+
+Okay, now we will build 2 version of this image: `v1` and `v2` as tags.
+
+For the `v1` version, we will run a container that runs Doom with the default configuration with the tag `v0`, you will understand later.
+
+```bash
+sudo docker build -t nimpo/doom:v0 .
+```
+
+And now, we will run the container:
+
+```bash
+sudo docker run --rm -it --shm-size=512m -p 6901:6901 -e VNC_PW=password nimpo/iot-doom:v0
+```
+
+After that, you can access the Doom application at `https://localhost:6901` with the user `kasm_user` password `password` when the server is ready.
+
+**The fun part**: Play docker and save the game, with a name that can be recognized later, for example `v1`.
+
+After that, you can stop the container (by `sudo docker stop <container_id>` or by `CTRL+C`), and commit the changes to a new image with the tag `v1`:
+
+```bash
+sudo docker commit <container_id> nimpo/doom:v1
+```
+Now, you have the `v1` version of the image that contains the saved game.
+
+
+Finally, push the image to Docker Hub:
+
+```bash
+sudo docker push nimpo/doom:v1
+```
+Now, you have the `v1` version of the image that contains the saved game.
+
+
+Relaunch a container with the `v1` image to verify that the saved game is present:
+
+```bash
+sudo docker run --rm -it --shm-size=512m -p 6901:6901 -e VNC_PW=password nimpo/iot-doom:v1
+```
+
+If all is good, we can create the `v2` version of the image with another saved game.
+Relaunch a container with the `v0` image again to create the `v2` version:
+
+```bash
+sudo docker run --rm -it --shm-size=512m -p 6901:6901 -e VNC_PW=password nimpo/iot-doom:v0
+```
+
+Play docker and save the game with the name `v2`, then stop the container and commit the changes to a new image with the tag `v2`:
+
+```bash
+sudo docker commit <container_id> nimpo/doom:v2
+```
+
+Finally, push the image to Docker Hub:
+
+```bash
+sudo docker push nimpo/doom:v2
+```
+
+Now, you have the `v2` version of the image that contains the second saved game.
+
+**<ins>And you have 2 versions of the image of your application that you can deploy with Argo CD</ins>**.
+
+Now that we have our Docker images pushed to Docker Hub, we can create an Argo CD application to deploy them. We can go to the next step, to Argo CD.
+
+## 3.2 - Create an Argo CD Application
+
+<!-- TODO: CONTINUER LA DOC POUR LA CREATION D'UNE APP ICI UNE FOIS REUSSI -->
