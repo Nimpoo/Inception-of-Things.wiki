@@ -639,3 +639,10 @@ Now that we have our Docker images pushed to Docker Hub, we can create an Argo C
 ## 3.2 - Create an Argo CD Application
 
 <!-- TODO: CONTINUER LA DOC POUR LA CREATION D'UNE APP ICI UNE FOIS REUSSI -->
+
+> Okay so, I realized I forgor to finish this part of the documentation... I will do it later... maybe... I delete my VM with everything in it and I have la mega flemme to re-create a VM and re-install and re-configure everything in it. Just for being okay with myself, follow these final steps to create an Argo CD application that deploys the Doom application we created earlier.<br /><br />
+> First, create a Git repository that contains the manifests of the application. You can use your `deployment.yaml` and push it to the separate repository.<br /><br />
+> Then, create an Argo CD application that points to this Git repository and deploys the application to your Kubernetes cluster. You can use the Argo CD Web UI or the Argo CD CLI to create the application (use the GUI it's easier).<br /><br />
+> After that, you can sync the application to deploy it to your cluster. You can use the Argo CD Web UI or the Argo CD CLI to sync the application.<br /><br />
+> Finally, you can verify that the application is running in your cluster by checking the pods and services in the `default` namespace (or the namespace you deployed the application to). And everything will be okay.<br /><br />
+> Hoping it's clear enough... The official documentation of Argo CD will be your best friend. See you!
